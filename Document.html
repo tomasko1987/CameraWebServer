@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CameraWebServer – Dokumentácia zmien</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6f9;
+      color: #2c3e50;
+      line-height: 1.75;
+    }
+
+    header {
+      background: #1a2a3a;
+      color: #fff;
+      padding: 40px 60px;
+    }
+    header h1 { font-size: 2rem; margin-bottom: 6px; }
+    header p  { color: #90a4ae; font-size: 0.95rem; }
+
+    nav {
+      background: #253545;
+      padding: 14px 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-top {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .nav-sub {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-left: 20px;
+      border-left: 3px solid #1976d2;
+    }
+    nav a { color: #90caf9; text-decoration: none; font-size: 0.88rem; white-space: nowrap; }
+    nav a:hover { color: #fff; }
+    .nav-sub a { color: #80cbc4; font-size: 0.82rem; }
+    .nav-sub a:hover { color: #fff; }
+    .nav-section-label { color: #607d8b; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    main { max-width: 1000px; margin: 40px auto; padding: 0 24px 80px; }
+
+    h2 {
+      font-size: 1.6rem;
+      color: #1a2a3a;
+      border-left: 5px solid #1976d2;
+      padding-left: 14px;
+      margin: 52px 0 20px;
+    }
+    h3 { font-size: 1.2rem; color: #1565c0; margin: 32px 0 12px; }
+    h4 { font-size: 1rem; color: #37474f; margin: 20px 0 8px; font-weight: 700; }
+    p  { margin-bottom: 12px; }
+    ul, ol { margin: 8px 0 12px 24px; }
+    li { margin-bottom: 6px; }
+
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 28px 32px;
+      margin-bottom: 28px;
+    }
+
+    .change-card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 28px 32px;
+      margin-bottom: 32px;
+      border-top: 4px solid #1976d2;
+    }
+
+    pre {
+      background: #1e2a35;
+      color: #e0f2f1;
+      border-radius: 6px;
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 0.83rem;
+      line-height: 1.7;
+      margin: 10px 0 16px;
+    }
+    code { font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 0.88em; }
+    pre code { color: inherit; font-size: inherit; }
+
+    .code-old { border-left: 4px solid #c62828; }
+    .code-new { border-left: 4px solid #2e7d32; }
+
+    .label {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 12px;
+      margin: 2px 3px 6px 0;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .l-old  { background: #c62828; color: #fff; }
+    .l-new  { background: #2e7d32; color: #fff; }
+    .l-file { background: #4a148c; color: #fff; }
+    .l-crit { background: #e65100; color: #fff; }
+
+    .note {
+      background: #e3f2fd;
+      border-left: 4px solid #1976d2;
+      border-radius: 0 6px 6px 0;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    .warn {
+      background: #fff3e0;
+      border-left: 4px solid #f57c00;
+      border-radius: 0 6px 6px 0;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    .good {
+      background: #e8f5e9;
+      border-left: 4px solid #2e7d32;
+      border-radius: 0 6px 6px 0;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 20px;
+      font-size: 0.87rem;
+    }
+    th { background: #1976d2; color: #fff; padding: 10px 14px; text-align: left; }
+    td { padding: 9px 14px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+    tr:nth-child(even) td { background: #f9f9f9; }
+
+    .diff-row td:first-child { font-family: 'Consolas', monospace; font-size: 0.85rem; }
+
+    footer { text-align: center; color: #90a4ae; font-size: 0.82rem; padding: 30px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>CameraWebServer – ESP32-CAM Firmware</h1>
+  <p>Dokumentácia zmien a opráv &nbsp;·&nbsp; 2026</p>
+</header>
+
+<nav>
+  <div class="nav-top">
+    <a href="#changes">Changes</a>
+    <a href="#differences">Differences</a>
+  </div>
+  <div class="nav-sub">
+    <span class="nav-section-label">Changes &rsaquo;</span>
+    <a href="#2026-05-22">2026-05-22</a>
+  </div>
+</nav>
+
+<main>
+
+  <h2 id="changes">Changes</h2>
+
+  <div style="border-left: 3px solid #1976d2; margin-left: 8px; padding-left: 24px;">
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <h3 id="2026-05-22" style="font-size:1.3rem; color:#1a2a3a; margin: 24px 0 16px;">&#128197; 2026-05-22</h3>
+
+  <div class="card">
+    <p>
+      Analýzou logov aplikácie <strong>GUIVideoProcessing.Web</strong> bolo zistené,
+      že ESP32-CAM kamera má počas dňa desiatky výpadkov streamu. Dňa 2026-06-01
+      nastalo <strong>36 výpadkov</strong> v čase 00:00–12:29, pričom najdlhší trval
+      <strong>56 minút</strong>. Preskúmaním zdrojového kódu firmware boli identifikované
+      4 chyby, ktoré priamo spôsobujú nestabilitu MJPEG streamu.
+    </p>
+    <table>
+      <tr><th>#</th><th>Zmena</th><th>Súbor</th><th>Priorita</th></tr>
+      <tr><td>1</td><td>Watchdog reset v stream handleri</td><td>app_httpd.cpp</td><td><span class="label l-crit">Kritická</span></td></tr>
+      <tr><td>2</td><td>Oprava memory leak pri zlyhaní JPEG konverzie</td><td>app_httpd.cpp</td><td><span class="label l-crit">Kritická</span></td></tr>
+      <tr><td>3</td><td>Timeout pre HTTP spojenia</td><td>app_httpd.cpp</td><td><span class="label l-crit">Vysoká</span></td></tr>
+      <tr><td>4</td><td>Skrátenie blokovania WiFi reconnect</td><td>CameraWebServer.ino</td><td><span class="label l-crit">Vysoká</span></td></tr>
+    </table>
+  </div>
+
+  <!-- ─── Zmena 1 ────────────────────────────────────────────── -->
+  <div class="change-card">
+    <h3>Zmena 1 — Watchdog reset v stream handleri</h3>
+    <p><span class="label l-file">app_httpd.cpp</span> &nbsp; riadok 235</p>
+
+    <h4>Príčina a teória chyby</h4>
+    <p>
+      ESP32 obsahuje hardvérový <strong>Watchdog Timer (WDT)</strong> — bezpečnostný
+      mechanizmus ktorý monitoruje či aplikácia "žije". Funguje takto: aplikácia musí
+      pravidelne volať <code>esp_task_wdt_reset()</code> — tzv. "kŕmenie watchdogu".
+      Ak sa tak nestane v rámci nastaveného timeoutu (<code>WATCHDOG_TIMEOUT_S = 30s</code>),
+      WDT považuje aplikáciu za zamrznutú a vykoná <strong>núdzový reštart ESP32</strong>.
+    </p>
+    <p>
+      Watchdog je v kóde inicializovaný v <code>setup()</code> a kŕmený v <code>loop()</code>
+      každú sekundu. Problém je v tom, že <strong>loop() a stream_handler bežia
+      v rôznych FreeRTOS taskoch</strong> (paralelných vláknach). HTTP server má vlastný
+      task, ktorý loop() vôbec neovplyvňuje.
+    </p>
+    <p>
+      Keď sa klient (GUIVideoProcessing.Web) pripojí na <code>/stream</code>,
+      <code>stream_handler</code> vstúpi do nekonečnej while slučky a posiela JPEG
+      framy. Táto slučka <strong>nikdy nevolala</strong> <code>esp_task_wdt_reset()</code>.
+      Ak nastane akýkoľvek problém (kamera zasekne <code>esp_camera_fb_get()</code>,
+      sieťový problém spôsobí blokovanie <code>httpd_resp_send_chunk()</code>)
+      a trvá to viac ako 30 sekúnd — <strong>WDT spustí reštart celého ESP32</strong>.
+    </p>
+
+    <h4>Pôvodný kód</h4>
+    <span class="label l-old">PRED ZMENOU</span>
+    <pre class="code-old"><code>while (true) {
+    fb = esp_camera_fb_get();   // môže blokovať — watchdog sa tu NEKŔMI
+    if (!fb) {
+      log_e("Camera capture failed");
+      res = ESP_FAIL;
+    } else {
+      ...</code></pre>
+
+    <h4>Zmenený kód</h4>
+    <span class="label l-new">PO ZMENE</span>
+    <pre class="code-new"><code>while (true) {
+    esp_task_wdt_reset();       // ← PRIDANÉ: kŕmenie watchdogu pri každom frame
+    fb = esp_camera_fb_get();
+    if (!fb) {
+      log_e("Camera capture failed");
+      res = ESP_FAIL;
+    } else {
+      ...</code></pre>
+
+    <h4>Dôvod zmeny</h4>
+    <p>
+      <code>esp_task_wdt_reset()</code> na začiatku každej iterácie while slučky
+      signalizuje watchdogu "som živý, nepotrebujem reštart". Kamera posiela framy
+      pri ~30 FPS — <code>esp_task_wdt_reset()</code> sa teda volá každých ~33ms,
+      čo je oveľa kratší interval ako 30-sekundový timeout WDT.
+    </p>
+
+    <h4>Očakávané správanie po zmene</h4>
+    <div class="good">
+      Stream handler bude nepretržite kŕmiť watchdog počas celej doby streamovania.
+      Spontánne reštarty ESP32 spôsobené WDT timeout počas aktívneho streamu
+      by mali úplne vymiznúť. Výpadky spôsobené watchdogom sa prejavia v logoch
+      ako náhle ukončenie spojenia bez predchádzajúceho frame timeoutu.
+    </div>
+  </div>
+
+  <!-- ─── Zmena 2 ────────────────────────────────────────────── -->
+  <div class="change-card">
+    <h3>Zmena 2 — Oprava pri zlyhaní JPEG konverzie</h3>
+    <p><span class="label l-file">app_httpd.cpp</span> &nbsp; riadok 247</p>
+
+    <h4>Príčina a teória chyby</h4>
+    <p>
+      Kamera ESP32-CAM bežne posiela obraz priamo vo formáte JPEG
+      (<code>PIXFORMAT_JPEG</code>). V takom prípade sa frame len skopíruje a odošle.
+      Ak je však nastavený iný pixel formát (napr. <code>RGB565</code> pre rozpoznávanie
+      tvárí), musí sa každý frame konvertovať na JPEG pomocou funkcie <code>frame2jpg()</code>.
+    </p>
+    <p>
+      <code>frame2jpg()</code> môže zlyhať — napríklad pri nedostatku pamäte (heap)
+      alebo pri poškodenom frame. Keď zlyhá, nastaví <code>res = ESP_FAIL</code>
+      a <code>_jpg_buf</code> ostane nekonzistentný. <strong>Slučka však pokračuje
+      ďalej</strong> — neurobí <code>break</code>. Až na konci iterácie sa vyhodnotí
+      <code>if (res != ESP_OK) break</code>.
+    </p>
+    <p>
+      Medzitým sa kód dostane na riadky kde odosielame dáta klientovi
+      (<code>httpd_resp_send_chunk</code>) — s neplatným <code>_jpg_buf</code>.
+      Toto spôsobuje <strong>heap fragmentáciu</strong>: časté neúspešné alokácie
+      a uvoľňovania pamäte rozdrobia voľný heap na malé nepoužiteľné kusy.
+      Po hodinách behu sa heap zaplní natoľko, že ďalší <code>esp_camera_fb_get()</code>
+      vráti <code>NULL</code> a kamera prestane fungovať až do reštartu.
+    </p>
+
+    <h4>Pôvodný kód</h4>
+    <span class="label l-old">PRED ZMENOU</span>
+    <pre class="code-old"><code>if (!jpeg_converted) {
+    log_e("JPEG compression failed");
+    res = ESP_FAIL;
+    // ← žiadny break — slučka pokračuje s neplatným _jpg_buf
+}</code></pre>
+
+    <h4>Zmenený kód</h4>
+    <span class="label l-new">PO ZMENE</span>
+    <pre class="code-new"><code>if (!jpeg_converted) {
+    log_e("JPEG compression failed");
+    res = ESP_FAIL;
+    break;    // ← PRIDANÉ: okamžite ukonči slučku
+}</code></pre>
+
+    <h4>Dôvod zmeny</h4>
+    <p>
+      <code>break</code> okamžite ukončí while slučku pri zlyhaní konverzie.
+      Kód prejde do časti za slučkou kde sa čisto uvoľní pamäť a uzavrie HTTP spojenie.
+      Neprebiehajú žiadne ďalšie operácie s neplatným bufferom, heap ostáva čistý.
+      GUIVideoProcessing.Web detekuje uzavretie spojenia a reconnectne sa.
+    </p>
+
+    <h4>Očakávané správanie po zmene</h4>
+    <div class="good">
+      Pri zlyhaní JPEG konverzie sa stream okamžite čisto uzavrie.
+      Heap nebude fragmentovaný opakovanými neúspešnými operáciami.
+      Dlhodobá stabilita ESP32 sa zlepší — kamera vydrží dlhšie bez reštartu.
+    </div>
+  </div>
+
+  <!-- ─── Zmena 3 ────────────────────────────────────────────── -->
+  <div class="change-card">
+    <h3>Zmena 3 — Timeout pre HTTP spojenia</h3>
+    <p><span class="label l-file">app_httpd.cpp</span> &nbsp; funkcia startCameraServer(), riadok 697</p>
+
+    <h4>Príčina a teória chyby</h4>
+    <p>
+      Keď GUIVideoProcessing.Web stratí spojenie s kamerou (napr. výpadok siete,
+      reštart aplikácie), TCP spojenie môže byť ukončené "nečisto" — bez štandardného
+      <code>FIN</code> paketu. To nastáva napríklad keď:
+    </p>
+    <ul>
+      <li>Server (Ubuntu VM) stratí sieť bez upozornenia</li>
+      <li>Docker kontajner je zastavený násilne (<code>docker stop</code>)</li>
+      <li>Sieťový switch preruší spojenie bez notifikácie</li>
+    </ul>
+    <p>
+      V takýchto prípadoch ESP32 HTTP server <strong>nevie že klient už neexistuje</strong>.
+      <code>stream_handler</code> ostane zablokovaný na <code>httpd_resp_send_chunk()</code>
+      — čaká na ACK od klienta ktorý nikdy nepríde. HTTP server task je blokovaný
+      a nemôže obsluhovať nové spojenia. GUIVideoProcessing.Web sa snaží reconnectovať,
+      ale server neodpovedá — v logoch sa objavuje séria timeoutov.
+    </p>
+    <p>
+      <code>lru_purge_enable</code> (Least Recently Used purge) automaticky zatvára
+      najstaršie neaktívne spojenia keď server dosiahne limit aktívnych spojení —
+      ďalší ochranný mechanizmus.
+    </p>
+
+    <h4>Pôvodný kód</h4>
+    <span class="label l-old">PRED ZMENOU</span>
+    <pre class="code-old"><code>void startCameraServer() {
+  httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+  config.max_uri_handlers = 16;
+  // ← žiadne timeouty — spojenia môžu blokovať navždy</code></pre>
+
+    <h4>Zmenený kód</h4>
+    <span class="label l-new">PO ZMENE</span>
+    <pre class="code-new"><code>void startCameraServer() {
+  httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+  config.max_uri_handlers = 16;
+  config.recv_wait_timeout = 10;   // ← PRIDANÉ: max 10s čakanie na príjem dát
+  config.send_wait_timeout = 10;   // ← PRIDANÉ: max 10s čakanie na odoslanie dát
+  config.lru_purge_enable = true;  // ← PRIDANÉ: automatické čistenie starých spojení</code></pre>
+
+    <h4>Vysvetlenie parametrov</h4>
+    <table>
+      <tr><th>Parameter</th><th>Hodnota</th><th>Popis</th></tr>
+      <tr>
+        <td><code>recv_wait_timeout</code></td><td>10 sekúnd</td>
+        <td>Ak server nič neprijme od klienta za 10s, spojenie sa zatvorí</td>
+      </tr>
+      <tr>
+        <td><code>send_wait_timeout</code></td><td>10 sekúnd</td>
+        <td>Ak server nemôže odoslať dáta klientovi za 10s (klient neodpovedá), spojenie sa zatvorí</td>
+      </tr>
+      <tr>
+        <td><code>lru_purge_enable</code></td><td>true</td>
+        <td>Automaticky zatvorí najstaršie neaktívne spojenie keď je potrebné miesto pre nové</td>
+      </tr>
+    </table>
+
+    <h4>Očakávané správanie po zmene</h4>
+    <div class="good">
+      Ak GUIVideoProcessing.Web stratí spojenie nečisto, ESP32 to detekuje
+      do <strong>10 sekúnd</strong> (namiesto neobmedzeného čakania). HTTP server
+      sa uvoľní a je pripravený na nové spojenie. GUIVideoProcessing.Web sa reconnectne
+      a stream sa obnoví. Výpadky spôsobené "zombie" spojeniami by mali byť kratšie.
+    </div>
+  </div>
+
+  <!-- ─── Zmena 4 ────────────────────────────────────────────── -->
+  <div class="change-card">
+    <h3>Zmena 4 — Skrátenie blokovania WiFi reconnect</h3>
+    <p><span class="label l-file">CameraWebServer.ino</span> &nbsp; funkcia reconnectWiFi(), riadok 38</p>
+
+    <h4>Príčina a teória chyby</h4>
+    <p>
+      Funkcia <code>reconnectWiFi()</code> sa volá z <code>loop()</code> každých
+      10 sekúnd ak WiFi nie je pripojené. Jej implementácia obsahovala dva blokovacie
+      <code>delay()</code>:
+    </p>
+    <ul>
+      <li><code>delay(1000)</code> pred <code>WiFi.begin()</code> — 1 sekunda</li>
+      <li><code>delay(500)</code> × 20 pokusov = <strong>10 sekúnd</strong> čakania na pripojenie</li>
+    </ul>
+    <p>
+      Celkovo teda funkcia blokovala <code>loop()</code> až <strong>11 sekúnd</strong>.
+    </p>
+    <p>
+      Kľúčový problém: hoci <code>loop()</code> beží v inom tasku ako HTTP server,
+      <strong>oba tasky zdieľajú WiFi stack</strong>. Počas reconnectu je WiFi stack
+      zaneprázdnený — HTTP server sa nemôže pripojiť na klienta, odosielanie framov
+      zlyhá a <code>httpd_resp_send_chunk()</code> blokuje HTTP task.
+      Ak toto blokovanie trvá dlhšie ako watchdog timeout HTTP tasku, ESP32 sa reštartuje.
+    </p>
+    <p>
+      Navyše: <code>delay()</code> je blokovacia funkcia — počas nej sa nevykonáva
+      žiadny iný kód v tom tasku (okrem prerušení). 11 sekúnd je dlhá doba nečinnosti.
+    </p>
+
+    <h4>Pôvodný kód</h4>
+    <span class="label l-old">PRED ZMENOU</span>
+    <pre class="code-old"><code>bool reconnectWiFi() {
+  WiFi.disconnect(true);
+  delay(1000);           // ← 1 sekunda blokovania
+
+  WiFi.mode(WIFI_STA);
+  // ... konfigurácia IP ...
+  WiFi.begin(ssid, password);
+
+  int attempts = 0;
+  while (WiFi.status() != WL_CONNECTED && attempts < WIFI_RECONNECT_ATTEMPTS) {
+    delay(500);          // ← 500ms × 20 pokusov = 10 sekúnd
+    Serial.print(".");
+    esp_task_wdt_reset();
+    attempts++;
+  }
+  // Celkovo: až 11 sekúnd blokovania
+}</code></pre>
+
+    <h4>Zmenený kód</h4>
+    <span class="label l-new">PO ZMENE</span>
+    <pre class="code-new"><code>bool reconnectWiFi() {
+  WiFi.disconnect(true);
+  delay(200);            // ← ZMENENÉ: z 1000ms na 200ms
+
+  WiFi.mode(WIFI_STA);
+  // ... konfigurácia IP ...
+  WiFi.begin(ssid, password);
+
+  int attempts = 0;
+  while (WiFi.status() != WL_CONNECTED && attempts < WIFI_RECONNECT_ATTEMPTS) {
+    delay(100);          // ← ZMENENÉ: z 500ms na 100ms × 20 pokusov = 2 sekundy
+    Serial.print(".");
+    esp_task_wdt_reset();
+    attempts++;
+  }
+  // Celkovo: max 2.2 sekúnd blokovania
+}</code></pre>
+
+    <h4>Porovnanie</h4>
+    <table>
+      <tr><th>Parameter</th><th>Pred zmenou</th><th>Po zmene</th></tr>
+      <tr><td>Delay pred WiFi.begin()</td><td>1000 ms</td><td>200 ms</td></tr>
+      <tr><td>Delay medzi pokusmi</td><td>500 ms</td><td>100 ms</td></tr>
+      <tr><td>Max. blokovanie (20 pokusov)</td><td>11 sekúnd</td><td>2.2 sekundy</td></tr>
+      <tr><td>Redukcia blokovania</td><td colspan="2"><strong>5× kratšie</strong></td></tr>
+    </table>
+
+    <div class="note">
+      <strong>Poznámka:</strong> 200ms pred <code>WiFi.begin()</code> je stále
+      dostatočný čas na to, aby WiFi stack dokončil odpojenie a bol pripravený
+      na nové spojenie. 100ms medzi pokusmi je dostatočných — WiFi asociácia
+      trvá typicky 500–2000ms, takže 20 pokusov × 100ms = 2s je realistický
+      čas na úspešné pripojenie.
+    </div>
+
+    <h4>Očakávané správanie po zmene</h4>
+    <div class="good">
+      WiFi reconnect prebehne max za <strong>2.2 sekundy</strong> namiesto 11 sekúnd.
+      HTTP server task bude menej blokovaný počas WiFi výpadku. Kratší reconnect
+      znamená kratší výpadok streamu — GUIVideoProcessing.Web dostane nové spojenie
+      rýchlejšie.
+    </div>
+  </div>
+
+  <!-- ─── Celkový efekt ─────────────────────────────────────── -->
+  <div class="card">
+    <h3>Celkový očakávaný efekt všetkých zmien</h3>
+
+    <p>Všetky 4 zmeny spoločne riešia rôzne vrstvy problému nestability:</p>
+
+    <table>
+      <tr><th>#</th><th>Zmena</th><th>Typ problému</th><th>Očakávaný efekt</th></tr>
+      <tr>
+        <td>1</td>
+        <td>WDT reset v stream handleri</td>
+        <td>Hardvérový watchdog</td>
+        <td>Eliminácia reštartov ESP32 počas aktívneho streamovania</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Break pri zlyhaní JPEG</td>
+        <td>Heap fragmentácia</td>
+        <td>Dlhodobejšia stabilita pamäte, menej reštartov po hodinách behu</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>HTTP timeouty</td>
+        <td>Zombie spojenia</td>
+        <td>Rýchlejší reconnect po nečistom odpojení klienta (max 10s)</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>WiFi delay skrátenie</td>
+        <td>Blokovanie loop()</td>
+        <td>Kratší výpadok pri WiFi probléme (2.2s namiesto 11s)</td>
+      </tr>
+    </table>
+
+    <h4>Ako by sa mal SW správať po zmenách</h4>
+    <ul>
+      <li>Počet výpadkov za deň by sa mal znížiť — najmä krátke výpadky (6–30s) spôsobené WDT reštartom a zombie spojeniami</li>
+      <li>Dlhé výpadky (>5 minút) súvisiace s fyzickým výpadkom WiFi alebo napájania kamery zostanú — tie sú hardvérovej povahy</li>
+      <li>Po výpadku sa kamera reconnectne rýchlejšie — GUIVideoProcessing.Web uvidí kratšie prerušenia streamu</li>
+      <li>ESP32 by mal vydržať dlhšie bez reštartu — heap zostane menej fragmentovaný</li>
+    </ul>
+
+    <div class="warn">
+      <strong>Postup nasadenia:</strong> Zmeny je potrebné skompilovať v Arduino IDE
+      a nahrať do ESP32-CAM cez USB. Po nahratí sledovať logy GUIVideoProcessing.Web
+      a porovnať počet výpadkov pred a po zmene.
+    </div>
+  </div>
+
+  </div><!-- koniec Changes sekcie -->
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <h2 id="differences">Differences — BASE vs. upravená verzia</h2>
+
+  <div class="card">
+    <p>
+      Táto kapitola dokumentuje všetky rozdiely medzi pôvodnou BASE verziou
+      (<code>CameraWebServer_BASE</code>) a upravenou verziou (<code>CameraWebServer</code>).
+      BASE verzia je oficiálny príklad od Espressif — minimálny funkčný firmware
+      bez akéhokoľvek monitorovania, logovania alebo stability mechanizmov.
+    </p>
+    <table>
+      <tr><th>Oblasť</th><th>BASE verzia</th><th>Upravená verzia</th></tr>
+      <tr><td>Logovací systém</td><td>Len Serial.print()</td><td>SD karta + MQTT + RAM buffer + Web UI</td></tr>
+      <tr><td>WiFi reconnect</td><td>Žiadny — po výpadku nefunguje</td><td>Automatický reconnect s backoff</td></tr>
+      <tr><td>Statická IP</td><td>Dynamická (DHCP)</td><td>Pevná IP 192.168.50.96</td></tr>
+      <tr><td>Watchdog timer</td><td>Žiadny</td><td>30s timeout s kŕmením v loop()</td></tr>
+      <tr><td>Preventívny reštart</td><td>Žiadny</td><td>Každých 24 hodín</td></tr>
+      <tr><td>Diagnostika</td><td>Žiadna</td><td>Každých 5 minút (heap, RSSI, uptime)</td></tr>
+      <tr><td>MQTT</td><td>Žiadne</td><td>Plná integrácia (logy, status, alerts)</td></tr>
+      <tr><td>Web endpoint /logs</td><td>Neexistuje</td><td>HTML + JSON rozhranie pre logy</td></tr>
+      <tr><td>loop()</td><td><code>delay(10000)</code> — nič nerobí</td><td>Plná logika monitorovania</td></tr>
+    </table>
+  </div>
+
+  <!-- ─── Diff 1: CameraWebServer.ino ──────────────────────── -->
+  <div class="change-card">
+    <h3>1. CameraWebServer.ino — kompletný prepis</h3>
+
+    <h4>BASE verzia — čo obsahovala</h4>
+    <pre class="code-old"><code>// BASE: setup() — len základné veci
+WiFi.begin(ssid, password);
+while (WiFi.status() != WL_CONNECTED) { delay(500); }
+startCameraServer();
+
+// BASE: loop() — nič nerobí
+void loop() {
+  delay(10000);
+}</code></pre>
+    <p>
+      Po štarte sa WiFi pripojilo raz. Ak spojenie vypadlo, kamera prestala fungovať
+      navždy až do manuálneho reštartu. Žiadne logovanie, žiadne monitorovanie,
+      žiadna diagnostika.
+    </p>
+
+    <h4>a) Nové knižnice</h4>
+    <pre class="code-new"><code>#include "esp_task_wdt.h"  // Watchdog timer
+#include "logger.h"        // Vlastný logovací systém</code></pre>
+
+    <h4>b) Statická IP adresa</h4>
+    <pre class="code-new"><code>WiFi.softAPdisconnect(true);
+WiFi.disconnect(true, true);
+WiFi.mode(WIFI_STA);
+IPAddress local_IP(192, 168, 50, 96);
+IPAddress gateway(192, 168, 50, 1);
+IPAddress subnet(255, 255, 255, 0);
+WiFi.config(local_IP, gateway, subnet);</code></pre>
+    <p>
+      <strong>Funkcionalita:</strong> Kamera má vždy tú istú IP <code>192.168.50.96</code>.
+      GUIVideoProcessing.Web má URL napevno v konfigurácii — ak by sa IP zmenila (DHCP),
+      stream by prestal fungovať. <code>softAPdisconnect</code> a <code>disconnect</code>
+      pred pripojením zabraňujú konfliktom so starými nastaveniami uloženými v pamäti ESP32.
+    </p>
+
+    <h4>c) Watchdog timer</h4>
+    <pre class="code-new"><code>esp_task_wdt_config_t wdt_config = {
+  .timeout_ms = 30 * 1000,
+  .idle_core_mask = (1 << portNUM_PROCESSORS) - 1,
+  .trigger_panic = true
+};
+esp_task_wdt_init(&wdt_config);
+esp_task_wdt_add(NULL);</code></pre>
+    <p>
+      <strong>Funkcionalita:</strong> Ak <code>loop()</code> zamrzne (deadlock, nekonečné
+      čakanie), watchdog po 30 sekundách automaticky reštartuje ESP32.
+    </p>
+
+    <h4>d) Nový loop() — plná logika monitorovania</h4>
+    <pre class="code-new"><code>void loop() {
+  esp_task_wdt_reset();        // kŕmenie watchdogu
+
+  mqttLoop();                  // udržiavanie MQTT spojenia
+
+  // Preventívny reštart každých 24 hodín
+  if (currentTime - deviceStartTime > RESTART_INTERVAL_MS)
+    ESP.restart();
+
+  // Kontrola WiFi každých 10 sekúnd
+  if (WiFi.status() != WL_CONNECTED)
+    if (!reconnectWiFi()) ESP.restart();
+
+  // Diagnostika každých 5 minút
+  logInfof("STATUS: Uptime=%lu min, Heap=%d B, RSSI=%d dBm",
+           uptimeMin, freeHeap, rssi);
+  mqttPublishStatus(uptimeMin, freeHeap, rssi, reconnectCount);
+
+  delay(1000);
+}</code></pre>
+    <p>
+      <strong>Funkcionalita:</strong> Loop každú sekundu kontroluje stav systému,
+      kŕmi watchdog, udržiava MQTT a zbiera diagnostické dáta.
+    </p>
+
+    <h4>e) Funkcia reconnectWiFi()</h4>
+    <pre class="code-new"><code>bool reconnectWiFi() {
+  WiFi.disconnect(true);
+  delay(200);
+  WiFi.begin(ssid, password);
+  // max 20 pokusov × 100ms = 2 sekundy
+  while (WiFi.status() != WL_CONNECTED && attempts < 20) {
+    delay(100);
+    esp_task_wdt_reset();
+    attempts++;
+  }
+  if (WiFi.status() == WL_CONNECTED) {
+    mqttConnect();   // obnov MQTT
+    return true;
+  }
+  return false;
+}</code></pre>
+    <p>
+      <strong>Funkcionalita:</strong> Automatický reconnect pri výpadku WiFi.
+      Po obnovení WiFi sa automaticky obnoví aj MQTT. Ak reconnect zlyhá,
+      ESP32 sa reštartuje — čistý stav je lepší ako nefunkčný.
+    </p>
+  </div>
+
+  <!-- ─── Diff 2: logger.h + logger.cpp ────────────────────── -->
+  <div class="change-card">
+    <h3>2. logger.h + logger.cpp — nové súbory (logovací systém)</h3>
+    <p>Tieto dva súbory neexistujú v BASE verzii. Ide o kompletný logovací systém.</p>
+
+    <h4>4 kanály logovania</h4>
+    <table>
+      <tr><th>Kanál</th><th>Kde</th><th>Použitie</th></tr>
+      <tr><td><strong>Serial</strong></td><td>USB port</td><td>Ladenie cez Arduino IDE</td></tr>
+      <tr><td><strong>RAM buffer</strong></td><td>Kruhový buffer 50 záznamov</td><td>Web rozhranie <code>/logs</code></td></tr>
+      <tr><td><strong>SD karta</strong></td><td>Súbor <code>/logs/day_XXXX.log</code></td><td>Trvalé uloženie</td></tr>
+      <tr><td><strong>MQTT</strong></td><td>Broker 192.168.50.67</td><td>Real-time monitoring</td></tr>
+    </table>
+
+    <h4>Log úrovne</h4>
+    <table>
+      <tr><th>Úroveň</th><th>Funkcia</th><th>Kedy</th></tr>
+      <tr><td>DEBUG</td><td><code>logDebug()</code></td><td>Detailné ladenie (vypnuté v produkcii)</td></tr>
+      <tr><td>INFO</td><td><code>logInfo()</code></td><td>Bežné udalosti (štart, reconnect)</td></tr>
+      <tr><td>WARNING</td><td><code>logWarning()</code></td><td>Varovania (výpadok WiFi, SD chyba)</td></tr>
+      <tr><td>ERROR</td><td><code>logError()</code></td><td>Kritické chyby</td></tr>
+    </table>
+
+    <h4>Formátované logovacie funkcie</h4>
+    <pre class="code-new"><code>logInfo("WiFi pripojené");
+logInfof("Uptime=%lu min, Heap=%d B, RSSI=%d dBm", uptime, heap, rssi);
+logWarningf("WiFi reconnect #%d zlyhal", attempt);</code></pre>
+
+    <h4>MQTT topics</h4>
+    <pre class="code-new"><code>#define MQTT_TOPIC_LOGS    "esp32cam/logs"    // všetky logy
+#define MQTT_TOPIC_STATUS  "esp32cam/status"  // JSON status každých 5 min
+#define MQTT_TOPIC_ALERTS  "esp32cam/alerts"  // len WARNING + ERROR</code></pre>
+    <p>
+      <strong>Funkcionalita:</strong> WARNING a ERROR záznamy idú navyše na
+      <code>esp32cam/alerts</code> — Home Assistant môže poslať push notifikáciu pri chybe.
+      Status JSON každých 5 minút:
+    </p>
+    <pre class="code-new"><code>{"uptime_min":120,"free_heap":180000,"rssi":-62,"wifi_reconnects":1,"sd_card":"OK"}</code></pre>
+
+    <h4>Web rozhranie /logs</h4>
+    <pre class="code-new"><code>// http://192.168.50.96/logs          → HTML stránka (auto-refresh 10s)
+// http://192.168.50.96/logs?format=json → JSON API</code></pre>
+    <p>
+      Posledných 50 log záznamov farebne rozlíšených podľa úrovne.
+      Dostupné bez Serial monitora, priamo v prehliadači.
+    </p>
+  </div>
+
+  <!-- ─── Diff 3: app_httpd.cpp ─────────────────────────────── -->
+  <div class="change-card">
+    <h3>3. app_httpd.cpp — doplnenia</h3>
+
+    <h4>a) Nový include</h4>
+    <pre class="code-new"><code>#include "logger.h"</code></pre>
+    <p>Umožňuje používať logovací systém v HTTP handler funkciách.</p>
+
+    <h4>b) Nový endpoint /logs</h4>
+    <pre class="code-new"><code>static esp_err_t logs_handler(httpd_req_t *req) {
+  // GET /logs             → HTML stránka s logmi
+  // GET /logs?format=json → JSON
+}</code></pre>
+    <p>
+      <strong>Funkcionalita:</strong> Web rozhranie pre zobrazenie logov priamo
+      v prehliadači. Registrovaný v <code>startCameraServer()</code>.
+    </p>
+  </div>
+
+  <!-- ─── Súhrn ─────────────────────────────────────────────── -->
+  <div class="card">
+    <h3>Celkový súhrn rozdielov BASE → Upravená verzia</h3>
+    <table>
+      <tr><th>Súbor</th><th>Stav</th><th>Popis</th></tr>
+      <tr><td><code>CameraWebServer.ino</code></td><td><span class="label l-new">Upravený</span></td><td>Watchdog, statická IP, WiFi reconnect, diagnostika, MQTT, preventívny reštart</td></tr>
+      <tr><td><code>app_httpd.cpp</code></td><td><span class="label l-new">Upravený</span></td><td>logger.h include, endpoint /logs</td></tr>
+      <tr><td><code>logger.h</code></td><td><span class="label l-new">Nový súbor</span></td><td>Hlavičkový súbor logovacieho systému</td></tr>
+      <tr><td><code>logger.cpp</code></td><td><span class="label l-new">Nový súbor</span></td><td>Implementácia: SD, MQTT, RAM buffer, Serial, Web UI</td></tr>
+      <tr><td><code>board_config.h</code></td><td>Nezmenený</td><td>Konfigurácia pinov kamery</td></tr>
+      <tr><td><code>camera_pins.h</code></td><td>Nezmenený</td><td>Definície GPIO pinov</td></tr>
+      <tr><td><code>camera_index.h</code></td><td>Nezmenený</td><td>Embedded web UI kamery</td></tr>
+      <tr><td><code>partitions.csv</code></td><td>Nezmenený</td><td>Rozdelenie flash pamäte</td></tr>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  CameraWebServer – ESP32-CAM Firmware &nbsp;·&nbsp; Dokumentácia zmien &nbsp;·&nbsp; 2026
+</footer>
+
+</body>
+</html>
